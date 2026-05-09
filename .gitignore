@@ -38,3 +38,10 @@ coverage/
 # Supabase local
 supabase/.branches
 supabase/.temp
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Editor snippet references (not part of project)
+docs/javascript-snippets.md
+docs/typescript-snippets.md

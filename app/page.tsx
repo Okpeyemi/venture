@@ -1,7 +1,10 @@
-export default function HomePage() {
-  return (
-    <main className="grid min-h-screen place-items-center p-8">
-      <p className="text-muted-foreground">Redirecting…</p>
-    </main>
-  );
+import { redirect } from 'next/navigation';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
+
+export default async function HomePage() {
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  redirect(user ? '/admin/dashboard' : '/login');
 }

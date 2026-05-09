@@ -1,0 +1,40 @@
+# Données sensibles (snapshots investorlist.com — usage interne uniquement)
+*.xlsx
+*.xls
+*.csv
+data/
+
+# Env
+.env
+.env.local
+.env*.local
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*~
+
+# Tests
+coverage/
+.nyc_output/
+
+# Supabase local
+supabase/.branches
+supabase/.temp

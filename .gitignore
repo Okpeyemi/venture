@@ -2,7 +2,7 @@
 *.xlsx
 *.xls
 *.csv
-data/
+/data/
 
 # Env
 .env

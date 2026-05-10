@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import { toISO2, isISO2 } from '@/lib/importer/countries';
-import { toEUR, isKnownCurrency } from '@/lib/importer/currencies';
+import { describe, expect, it } from 'vitest';
+import { isISO2, toISO2 } from '@/lib/importer/countries';
+import { isKnownCurrency, toEUR } from '@/lib/importer/currencies';
+import { normalizeRow, splitArrayCell, trimOrNull } from '@/lib/importer/normalize';
 
 describe('countries.toISO2', () => {
   it('maps full names to ISO2', () => {
@@ -64,5 +65,63 @@ describe('currencies.isKnownCurrency', () => {
   });
   it('rejects unknown', () => {
     expect(isKnownCurrency('ZZZ')).toBe(false);
+  });
+});
+
+describe('normalize.splitArrayCell', () => {
+  it('splits on commas and trims', () => {
+    expect(splitArrayCell('Seed, Series A, Growth')).toEqual(['Seed', 'Series A', 'Growth']);
+  });
+  it('drops empty entries', () => {
+    expect(splitArrayCell('Seed,,Series A')).toEqual(['Seed', 'Series A']);
+  });
+  it('returns [] for null / empty', () => {
+    expect(splitArrayCell(null)).toEqual([]);
+    expect(splitArrayCell('  ')).toEqual([]);
+  });
+});
+
+describe('normalize.trimOrNull', () => {
+  it('trims', () => expect(trimOrNull('  x  ')).toBe('x'));
+  it('returns null for empty / whitespace', () => {
+    expect(trimOrNull('')).toBeNull();
+    expect(trimOrNull('   ')).toBeNull();
+    expect(trimOrNull(null)).toBeNull();
+    expect(trimOrNull(undefined)).toBeNull();
+  });
+});
+
+describe('normalize.normalizeRow', () => {
+  it('produces an InvestorRow with country normalized to ISO2 and tickets in EUR', () => {
+    const out = normalizeRow({
+      Investor: 'Acme VC',
+      Type: 'VC',
+      City: 'Paris',
+      Country: 'France',
+      Stages: 'Seed, Series A',
+      MinInvestmentSize: 100000, // USD assumed
+      MaxInvestmentSize: 1000000,
+      Description: '  A French VC.  ',
+    });
+    expect(out.name).toBe('Acme VC');
+    expect(out.country).toBe('FR');
+    expect(out.stages).toEqual(['Seed', 'Series A']);
+    expect(out.min_ticket_eur).toBe(92000); // 100000 * 0.92
+    expect(out.max_ticket_eur).toBe(920000);
+    expect(out.description).toBe('A French VC.');
+  });
+
+  it('preserves the raw row in `raw`', () => {
+    const out = normalizeRow({ Investor: 'X', UnknownColumn: 'preserved' });
+    expect(out.raw?.UnknownColumn).toBe('preserved');
+  });
+
+  it('returns null country if unmappable', () => {
+    const out = normalizeRow({ Investor: 'X', Country: 'Atlantis' });
+    expect(out.country).toBeNull();
+  });
+
+  it('throws if Investor name is missing', () => {
+    expect(() => normalizeRow({ Type: 'VC' })).toThrow(/name/i);
   });
 });

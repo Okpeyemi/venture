@@ -35,6 +35,21 @@ export default function SearchPage() {
 
   return (
     <div className="space-y-6">
+      <nav className="flex gap-2 border-b">
+        <Link
+          href="/admin/investors"
+          className="px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
+        >
+          Browser
+        </Link>
+        <Link
+          href="/admin/investors/search"
+          className="border-b-2 border-primary px-3 py-2 text-sm font-medium"
+        >
+          Recherche sémantique
+        </Link>
+      </nav>
+
       <div>
         <h1 className="text-2xl font-semibold">Recherche sémantique</h1>
         <p className="text-muted-foreground">Décris en langage naturel ce que tu cherches.</p>

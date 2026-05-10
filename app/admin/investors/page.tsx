@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { InvestorFiltersBar } from '@/components/investor-filters';
 import { InvestorMap } from '@/components/investor-map';
 import { InvestorTable } from '@/components/investor-table';
@@ -24,6 +25,21 @@ export default async function InvestorsPage({
 
   return (
     <div className="space-y-6">
+      <nav className="flex gap-2 border-b">
+        <Link
+          href="/admin/investors"
+          className="border-b-2 border-primary px-3 py-2 text-sm font-medium"
+        >
+          Browser
+        </Link>
+        <Link
+          href="/admin/investors/search"
+          className="px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
+        >
+          Recherche sémantique
+        </Link>
+      </nav>
+
       <div className="flex items-baseline justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Investors</h1>

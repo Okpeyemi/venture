@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "format": "biome format --write .",
+    "import-xlsx": "tsx scripts/import-xlsx.ts",
     "lint": "biome lint .",
     "check": "biome check --write .",
     "test": "vitest run --passWithNoTests",
@@ -20,7 +21,10 @@
     "@supabase/supabase-js": "^2.105.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "commander": "^14.0.3",
+    "exceljs": "^4.4.0",
     "lucide-react": "^1.14.0",
+    "maplibre-gl": "^5.24.0",
     "next": "16.2.6",
     "next-themes": "^0.4.6",
     "radix-ui": "^1.4.3",
@@ -39,7 +43,9 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitest/ui": "^4.1.5",
+    "dotenv-cli": "^11.0.0",
     "tailwindcss": "^4",
+    "tsx": "^4.21.0",
     "typescript": "^5",
     "vitest": "^4.1.5"
   }

@@ -142,27 +142,30 @@ export async function* runImport(
   }
 
   let embedded = 0;
-  await embedBatched(
-    targets.map((t: { id: string; description: string }) => ({ id: t.id, text: t.description })),
-    async (batchOut) => {
-      for (const { id, vec } of batchOut) {
-        await sb.from('investors').update({ description_emb: vec }).eq('id', id);
-      }
-      embedded += batchOut.length;
-    },
-    {
-      onProgress: () => {
-        // Wired up in Task 15 via shared event emitter
-      },
-    },
-  );
+  let pendingProgress: { done: number; total: number; failed: number } | null = null;
 
-  yield {
-    type: 'embed-progress',
-    done: embedded,
-    total: targets.length,
-    failed: targets.length - embedded,
+  const persistAndCount = async (batchOut: { id: string; vec: number[] }[]) => {
+    for (const { id, vec } of batchOut) {
+      await sb.from('investors').update({ description_emb: vec }).eq('id', id);
+    }
+    embedded += batchOut.length;
+    pendingProgress = { done: embedded, total: targets.length, failed: 0 };
   };
+
+  // Process one Voyage batch at a time so we can yield between them.
+  const VOYAGE_BATCH = 100;
+  for (let i = 0; i < targets.length; i += VOYAGE_BATCH) {
+    const slice = targets.slice(i, i + VOYAGE_BATCH);
+    await embedBatched(
+      slice.map((t: { id: string; description: string }) => ({ id: t.id, text: t.description })),
+      persistAndCount,
+    );
+    if (pendingProgress) {
+      yield { type: 'embed-progress', ...pendingProgress as { done: number; total: number; failed: number } };
+      pendingProgress = null;
+    }
+  }
+
   yield {
     type: 'finished',
     stats: overallStats,

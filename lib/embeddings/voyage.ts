@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import { env } from '@/lib/env';
 
 export type VoyageInputType = 'document' | 'query';
@@ -19,10 +21,17 @@ export function defaultVoyageClient(inputType: VoyageInputType = 'document'): Vo
   };
 }
 
-type VoyageResponse = {
-  data: Array<{ embedding: number[]; index: number }>;
-  usage?: { total_tokens: number };
-};
+const VoyageResponseSchema = z.object({
+  data: z.array(
+    z.object({
+      embedding: z.array(z.number()),
+      index: z.number(),
+    }),
+  ),
+  usage: z.object({ total_tokens: z.number() }).optional(),
+});
+
+type VoyageResponse = z.infer<typeof VoyageResponseSchema>;
 
 export async function embedTexts(
   texts: readonly string[],
@@ -49,7 +58,7 @@ export async function embedTexts(
     throw new Error(`Voyage embeddings request failed: ${res.status} ${res.statusText} — ${body}`);
   }
 
-  const json = (await res.json()) as VoyageResponse;
+  const json: VoyageResponse = VoyageResponseSchema.parse(await res.json());
   // Sort by index to preserve input order (Voyage returns indexed entries).
   const sorted = [...json.data].sort((a, b) => a.index - b.index);
   return sorted.map((d) => d.embedding);

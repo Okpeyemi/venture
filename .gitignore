@@ -35,6 +35,9 @@ Thumbs.db
 coverage/
 .nyc_output/
 
+# Git worktrees (subagent-driven development)
+.worktrees/
+
 # Supabase local
 supabase/.branches
 supabase/.temp

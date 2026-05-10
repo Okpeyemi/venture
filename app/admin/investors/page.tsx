@@ -15,8 +15,11 @@ export default async function InvestorsPage({
   const sp = await searchParams;
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(sp)) {
-    if (Array.isArray(v)) v.forEach((x) => params.append(k, x));
-    else if (v) params.set(k, v);
+    if (Array.isArray(v)) {
+      for (const x of v) params.append(k, x);
+    } else if (v) {
+      params.set(k, v);
+    }
   }
   const filters = paramsToFilters(params);
 

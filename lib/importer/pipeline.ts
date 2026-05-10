@@ -5,7 +5,7 @@ import { geocode } from './geo/lookup';
 import { normalizeRow } from './normalize';
 import { parseXlsx, sha256File } from './parse';
 import { type InvestorRow, InvestorRowSchema } from './schema';
-import { type UpsertStats, upsertBatch } from './upsert';
+import { fetchAllExisting, type UpsertStats, upsertBatch } from './upsert';
 
 export type PipelineEvent =
   | { type: 'started'; filename: string; batchId: string }
@@ -87,11 +87,13 @@ export async function* runImport(
   }
   yield { type: 'parse-progress', rowsParsed };
 
-  // Phase 2: upsert
+  // Phase 2: upsert. Fetch all existing rows once (paginated) so each chunk
+  // can do O(1) case-insensitive lookups against a shared map.
+  const existingByKey = await fetchAllExisting();
   const overallStats: UpsertStats = { inserted: 0, updated: 0, skipped: parseErrors };
   for (let i = 0; i < buffer.length; i += UPSERT_CHUNK) {
     const chunk = buffer.slice(i, i + UPSERT_CHUNK);
-    const stats = await upsertBatch(chunk, batchId);
+    const stats = await upsertBatch(chunk, batchId, existingByKey);
     overallStats.inserted += stats.inserted;
     overallStats.updated += stats.updated;
     overallStats.skipped += stats.skipped;

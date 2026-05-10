@@ -2,6 +2,7 @@ import { adminSupabase } from '@/lib/supabase/admin';
 import type { InvestorRow } from './schema';
 
 const BATCH_SIZE = 200;
+const PAGE_SIZE = 1000;
 
 export type UpsertStats = {
   inserted: number;
@@ -9,77 +10,74 @@ export type UpsertStats = {
   skipped: number;
 };
 
+/** Fetches every existing investor row, paginated to bypass PostgREST's 1000-row default. */
+export async function fetchAllExisting(): Promise<Map<string, Record<string, unknown>>> {
+  // biome-ignore lint/suspicious/noExplicitAny: untyped supabase client
+  const sb = adminSupabase() as any;
+  const map = new Map<string, Record<string, unknown>>();
+  let from = 0;
+  while (true) {
+    const { data, error } = await sb
+      .from('investors')
+      .select(
+        'id, name, country, type, address, city, website, linkedin, contact_email, contact_phone, description, year_founded, min_ticket_eur, max_ticket_eur, stages, asset_classes, industry_focus, geo_focus, requirements, portfolio, lat, lng, raw',
+      )
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) throw error;
+    const rows = (data ?? []) as Array<{ name: string; country: string }>;
+    if (rows.length === 0) break;
+    for (const row of rows) {
+      map.set(`${row.name.toLowerCase()}|${row.country}`, row as Record<string, unknown>);
+    }
+    if (rows.length < PAGE_SIZE) break;
+    from += PAGE_SIZE;
+  }
+  return map;
+}
+
 /**
  * Upserts a batch of investor rows.
  *
- * Dedup key: (lower(name), country). On conflict, non-null new values win for
- * scalars; arrays are merged (set union, preserving existing values). Each
- * mutation also writes a row into `investor_changes` so we keep a per-import
- * audit trail.
+ * Dedup key: (lower(name), country). Case-insensitive lookup against the
+ * caller-supplied `existingByKey` map. On conflict, non-null new values win
+ * for scalars; arrays are merged (set union). Each mutation also writes a
+ * row into `investor_changes` for the per-import audit trail.
  *
- * Implementation note: Supabase's PostgREST `upsert` doesn't support complex
- * server-side merge, so we do read → diff → write per-batch. For 22k rows in
- * batches of 200, this is ~110 round-trips of ~50 ms = ~6 s. Acceptable for
- * an offline import.
- *
- * Correctness notes:
- * - We pre-deduplicate the input rows by (lower(name), country) before
- *   splitting into slices, so intra-batch duplicates never reach the DB.
- * - We query existing rows by the EXACT (name, country) pairs in the slice
- *   (using OR filters) rather than by country alone, which avoids the
- *   PostgREST default row-limit truncation that would occur with a broad
- *   `.in('country', ...)` fetch on large datasets (e.g., 3k+ US investors).
+ * The caller (runImport in pipeline.ts) owns the `existingByKey` map: builds
+ * it once via fetchAllExisting() at the start of the run, then passes it to
+ * each upsertBatch call. upsertBatch mutates the map after each successful
+ * insert so subsequent chunks see the new keys.
  */
-export async function upsertBatch(rows: InvestorRow[], batchId: string): Promise<UpsertStats> {
+export async function upsertBatch(
+  rows: InvestorRow[],
+  batchId: string,
+  existingByKey: Map<string, Record<string, unknown>>,
+): Promise<UpsertStats> {
   const stats: UpsertStats = { inserted: 0, updated: 0, skipped: 0 };
-  // Cast to any: no generated DB types yet; will be re-typed in Task 17.
   // biome-ignore lint/suspicious/noExplicitAny: untyped supabase client
   const sb = adminSupabase() as any;
 
-  // Pre-deduplicate input rows globally. When the same (lower(name), country)
-  // key appears multiple times in the file, keep only the first occurrence and
-  // count the rest as skipped. This prevents unique-constraint violations even
-  // when duplicates span multiple 200-row slices.
+  // Pre-dedup the chunk: drop rows missing country, and collapse intra-chunk
+  // duplicates on (lower(name), country). Cross-chunk dedup is handled by the
+  // existingByKey map (populated by earlier chunks via the mutation below).
   const dedupedRows: InvestorRow[] = [];
-  const globalSeenKeys = new Set<string>();
+  const chunkSeen = new Set<string>();
   for (const row of rows) {
     if (!row.country) {
       stats.skipped += 1;
       continue;
     }
     const key = `${row.name.toLowerCase()}|${row.country}`;
-    if (globalSeenKeys.has(key)) {
+    if (chunkSeen.has(key)) {
       stats.skipped += 1;
       continue;
     }
-    globalSeenKeys.add(key);
+    chunkSeen.add(key);
     dedupedRows.push(row);
   }
 
   for (let i = 0; i < dedupedRows.length; i += BATCH_SIZE) {
     const slice = dedupedRows.slice(i, i + BATCH_SIZE);
-
-    // Step 1: fetch existing rows by the exact names in this slice.
-    // Querying by name (not country) bounds the result set to ≤ BATCH_SIZE rows,
-    // avoiding the PostgREST default row-limit truncation that would occur with a
-    // broad `.in('country', ...)` fetch on large tables (e.g., thousands of US rows).
-    // We then filter client-side by key to handle name collisions across countries.
-    const names = slice.map((r) => r.name);
-
-    const { data: existing, error: fetchErr } = await sb
-      .from('investors')
-      .select(
-        'id, name, country, type, address, city, website, linkedin, contact_email, contact_phone, description, year_founded, min_ticket_eur, max_ticket_eur, stages, asset_classes, industry_focus, geo_focus, requirements, portfolio, lat, lng, raw',
-      )
-      .in('name', names);
-    if (fetchErr) throw fetchErr;
-
-    const existingByKey = new Map<string, Record<string, unknown>>();
-    for (const row of existing ?? []) {
-      const r = row as { name: string; country: string };
-      const k = `${r.name.toLowerCase()}|${r.country}`;
-      existingByKey.set(k, row as Record<string, unknown>);
-    }
 
     const toInsert: Array<InvestorRow & { imported_from: string }> = [];
     const toUpdate: Array<{
@@ -101,34 +99,41 @@ export async function upsertBatch(rows: InvestorRow[], batchId: string): Promise
       }
     }
 
-    // Step 2: insert new rows + audit (using insert().select() to avoid the broken refetch pattern)
+    // Insert new rows + audit
     if (toInsert.length > 0) {
       const { data: inserted, error: insErr } = await sb
         .from('investors')
         .insert(toInsert)
-        .select('id, name, country');
+        .select(
+          'id, name, country, type, address, city, website, linkedin, contact_email, contact_phone, description, year_founded, min_ticket_eur, max_ticket_eur, stages, asset_classes, industry_focus, geo_focus, requirements, portfolio, lat, lng, raw',
+        );
       if (insErr) throw insErr;
       stats.inserted += toInsert.length;
 
-      const auditsWithIds = (inserted ?? []).map(
-        (row: { id: string; name: string; country: string }) => {
-          const r = row;
-          const idx = toInsert.findIndex((t) => t.name === r.name && t.country === r.country);
-          return {
-            investor_id: r.id,
-            batch_id: batchId,
-            change_type: 'created' as const,
-            diff: idx === -1 ? {} : (toInsert[idx] as unknown as Record<string, unknown>),
-          };
-        },
-      );
+      const insertedRows = (inserted ?? []) as Array<
+        Record<string, unknown> & { id: string; name: string; country: string }
+      >;
+      // Mutate the shared map so subsequent chunks see these new rows.
+      for (const row of insertedRows) {
+        existingByKey.set(`${row.name.toLowerCase()}|${row.country}`, row);
+      }
+
+      const auditsWithIds = insertedRows.map((row) => {
+        const idx = toInsert.findIndex((t) => t.name === row.name && t.country === row.country);
+        return {
+          investor_id: row.id,
+          batch_id: batchId,
+          change_type: 'created' as const,
+          diff: idx === -1 ? {} : (toInsert[idx] as unknown as Record<string, unknown>),
+        };
+      });
       if (auditsWithIds.length > 0) {
         const { error: auditErr } = await sb.from('investor_changes').insert(auditsWithIds);
         if (auditErr) throw auditErr;
       }
     }
 
-    // Step 3: update existing rows + audit
+    // Update existing rows + audit
     for (const u of toUpdate) {
       const { error: updErr } = await sb
         .from('investors')
@@ -183,7 +188,7 @@ function computeDiff(
       continue;
     }
 
-    if (nextVal === null || nextVal === undefined) continue; // don't overwrite with null
+    if (nextVal === null || nextVal === undefined) continue;
     if (prev === nextVal) continue;
     patch[field] = nextVal;
     diff[field] = { from: prev, to: nextVal };

@@ -1,4 +1,4 @@
-import { embedTexts, defaultVoyageClient, type VoyageInputType } from './voyage';
+import { defaultVoyageClient, embedTexts, type VoyageInputType } from './voyage';
 
 /** Voyage's per-request limit is 128 inputs (voyage-3). Stay under 100 for safety. */
 export const VOYAGE_BATCH_SIZE = 100;
@@ -40,7 +40,10 @@ export async function embedBatched(
     let attempt = 0;
     while (attempt <= maxRetries) {
       try {
-        const vecs = await embedTexts(slice.map((s) => s.text), client);
+        const vecs = await embedTexts(
+          slice.map((s) => s.text),
+          client,
+        );
         const out = slice.map((s, k) => ({ id: s.id, vec: vecs[k] }));
         await onBatch(out);
         done += slice.length;

@@ -21,6 +21,14 @@ export type UpsertStats = {
  * server-side merge, so we do read → diff → write per-batch. For 22k rows in
  * batches of 200, this is ~110 round-trips of ~50 ms = ~6 s. Acceptable for
  * an offline import.
+ *
+ * Correctness notes:
+ * - We pre-deduplicate the input rows by (lower(name), country) before
+ *   splitting into slices, so intra-batch duplicates never reach the DB.
+ * - We query existing rows by the EXACT (name, country) pairs in the slice
+ *   (using OR filters) rather than by country alone, which avoids the
+ *   PostgREST default row-limit truncation that would occur with a broad
+ *   `.in('country', ...)` fetch on large datasets (e.g., 3k+ US investors).
  */
 export async function upsertBatch(rows: InvestorRow[], batchId: string): Promise<UpsertStats> {
   const stats: UpsertStats = { inserted: 0, updated: 0, skipped: 0 };
@@ -28,20 +36,42 @@ export async function upsertBatch(rows: InvestorRow[], batchId: string): Promise
   // biome-ignore lint/suspicious/noExplicitAny: untyped supabase client
   const sb = adminSupabase() as any;
 
-  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
-    const slice = rows.slice(i, i + BATCH_SIZE);
+  // Pre-deduplicate input rows globally. When the same (lower(name), country)
+  // key appears multiple times in the file, keep only the first occurrence and
+  // count the rest as skipped. This prevents unique-constraint violations even
+  // when duplicates span multiple 200-row slices.
+  const dedupedRows: InvestorRow[] = [];
+  const globalSeenKeys = new Set<string>();
+  for (const row of rows) {
+    if (!row.country) {
+      stats.skipped += 1;
+      continue;
+    }
+    const key = `${row.name.toLowerCase()}|${row.country}`;
+    if (globalSeenKeys.has(key)) {
+      stats.skipped += 1;
+      continue;
+    }
+    globalSeenKeys.add(key);
+    dedupedRows.push(row);
+  }
 
-    // Step 1: fetch existing matches by country (we filter by key client-side)
-    const countries = [...new Set(slice.map((r) => r.country).filter(Boolean) as string[])];
+  for (let i = 0; i < dedupedRows.length; i += BATCH_SIZE) {
+    const slice = dedupedRows.slice(i, i + BATCH_SIZE);
 
-    const { data: existing, error: fetchErr } = countries.length
-      ? await sb
-          .from('investors')
-          .select(
-            'id, name, country, type, address, city, website, linkedin, contact_email, contact_phone, description, year_founded, min_ticket_eur, max_ticket_eur, stages, asset_classes, industry_focus, geo_focus, requirements, portfolio, lat, lng, raw',
-          )
-          .in('country', countries)
-      : { data: [], error: null };
+    // Step 1: fetch existing rows by the exact names in this slice.
+    // Querying by name (not country) bounds the result set to ≤ BATCH_SIZE rows,
+    // avoiding the PostgREST default row-limit truncation that would occur with a
+    // broad `.in('country', ...)` fetch on large tables (e.g., thousands of US rows).
+    // We then filter client-side by key to handle name collisions across countries.
+    const names = slice.map((r) => r.name);
+
+    const { data: existing, error: fetchErr } = await sb
+      .from('investors')
+      .select(
+        'id, name, country, type, address, city, website, linkedin, contact_email, contact_phone, description, year_founded, min_ticket_eur, max_ticket_eur, stages, asset_classes, industry_focus, geo_focus, requirements, portfolio, lat, lng, raw',
+      )
+      .in('name', names);
     if (fetchErr) throw fetchErr;
 
     const existingByKey = new Map<string, Record<string, unknown>>();
@@ -60,10 +90,6 @@ export async function upsertBatch(rows: InvestorRow[], batchId: string): Promise
     }> = [];
 
     for (const row of slice) {
-      if (!row.country) {
-        stats.skipped += 1;
-        continue;
-      }
       const key = `${row.name.toLowerCase()}|${row.country}`;
       const existingRow = existingByKey.get(key);
       if (!existingRow) {

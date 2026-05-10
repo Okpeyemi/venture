@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { geocode } from '@/lib/importer/geo/lookup';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { _resetCitiesCache } from '@/lib/importer/geo/cities500';
+import { geocode } from '@/lib/importer/geo/lookup';
 
 describe('geocode', () => {
   beforeEach(() => {

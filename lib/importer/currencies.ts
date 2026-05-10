@@ -36,7 +36,10 @@ const RATES_TO_EUR: Record<string, number> = {
 /** Default currency assumed for sources that don't specify one (investorlist.com → USD). */
 export const DEFAULT_CURRENCY = 'USD';
 
-export function toEUR(amount: number | null | undefined, currency: string = DEFAULT_CURRENCY): number | null {
+export function toEUR(
+  amount: number | null | undefined,
+  currency: string = DEFAULT_CURRENCY,
+): number | null {
   if (amount === null || amount === undefined || !Number.isFinite(amount)) return null;
   const code = currency.toUpperCase().trim();
   const rate = RATES_TO_EUR[code];

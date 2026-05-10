@@ -3,7 +3,7 @@ import path from 'node:path';
 
 export type CityRecord = {
   country: string; // ISO2
-  name: string;    // lowercased
+  name: string; // lowercased
   lat: number;
   lng: number;
   population: number;

@@ -28,7 +28,7 @@ export function geocode(city: string | null | undefined, iso2: string | null): L
   // Deterministic small jitter so pins don't stack on the same point.
   const seed = (city ?? '') + (country ?? '');
   const hash = simpleHash(seed);
-  const dLat = ((hash & 0xff) / 255 - 0.5) * 0.5;        // ±0.25°
+  const dLat = ((hash & 0xff) / 255 - 0.5) * 0.5; // ±0.25°
   const dLng = (((hash >> 8) & 0xff) / 255 - 0.5) * 0.5; // ±0.25°
   return { lat: centroid[0] + dLat, lng: centroid[1] + dLng };
 }

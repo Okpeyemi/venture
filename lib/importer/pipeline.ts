@@ -161,7 +161,10 @@ export async function* runImport(
       persistAndCount,
     );
     if (pendingProgress) {
-      yield { type: 'embed-progress', ...pendingProgress as { done: number; total: number; failed: number } };
+      yield {
+        type: 'embed-progress',
+        ...(pendingProgress as { done: number; total: number; failed: number }),
+      };
       pendingProgress = null;
     }
   }

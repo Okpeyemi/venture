@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "format": "biome format --write .",
-    "import": "tsx scripts/import-xlsx.ts",
+    "import-xlsx": "tsx scripts/import-xlsx.ts",
     "lint": "biome lint .",
     "check": "biome check --write .",
     "test": "vitest run --passWithNoTests",

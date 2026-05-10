@@ -146,9 +146,17 @@ export async function* runImport(
   let embedded = 0;
   let pendingProgress: { done: number; total: number; failed: number } | null = null;
 
+  // Concurrency cap on per-row UPDATEs. Higher = faster but risks Supabase
+  // connection-pool exhaustion. 10 keeps each batch under 1s wall-clock.
+  const PERSIST_CONCURRENCY = 10;
   const persistAndCount = async (batchOut: { id: string; vec: number[] }[]) => {
-    for (const { id, vec } of batchOut) {
-      await sb.from('investors').update({ description_emb: vec }).eq('id', id);
+    for (let i = 0; i < batchOut.length; i += PERSIST_CONCURRENCY) {
+      const wave = batchOut.slice(i, i + PERSIST_CONCURRENCY);
+      await Promise.all(
+        wave.map(({ id, vec }) =>
+          sb.from('investors').update({ description_emb: vec }).eq('id', id),
+        ),
+      );
     }
     embedded += batchOut.length;
     pendingProgress = { done: embedded, total: targets.length, failed: 0 };

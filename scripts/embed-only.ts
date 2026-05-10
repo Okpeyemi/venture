@@ -34,21 +34,24 @@ import { adminSupabase } from '@/lib/supabase/admin';
 
   const start = Date.now();
   let embedded = 0;
+  const PERSIST_CONCURRENCY = 10;
   await embedBatched(
     candidates.map((c) => ({ id: c.id, text: c.description })),
     async (batchOut) => {
-      for (const { id, vec } of batchOut) {
-        await sb.from('investors').update({ description_emb: vec }).eq('id', id);
+      for (let i = 0; i < batchOut.length; i += PERSIST_CONCURRENCY) {
+        const wave = batchOut.slice(i, i + PERSIST_CONCURRENCY);
+        await Promise.all(
+          wave.map(({ id, vec }) =>
+            sb.from('investors').update({ description_emb: vec }).eq('id', id),
+          ),
+        );
       }
       embedded += batchOut.length;
       const pct = ((embedded / candidates.length) * 100).toFixed(1);
       console.log(`embed ${embedded}/${candidates.length} (${pct}%)`);
     },
-    {
-      onProgress: (p) => {
-        // already logged via the persist callback
-      },
-    },
   );
-  console.log(`✓ done — ${embedded}/${candidates.length} embedded in ${((Date.now() - start) / 1000).toFixed(1)}s`);
+  console.log(
+    `✓ done — ${embedded}/${candidates.length} embedded in ${((Date.now() - start) / 1000).toFixed(1)}s`,
+  );
 })();

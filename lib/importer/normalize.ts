@@ -1,6 +1,6 @@
-import type { InvestorRow } from './schema';
 import { toISO2 } from './countries';
-import { toEUR, DEFAULT_CURRENCY } from './currencies';
+import { DEFAULT_CURRENCY, toEUR } from './currencies';
+import type { InvestorRow } from './schema';
 
 /** A raw row from xlsx — keys are the column headers (Investor, Type, City, …). */
 export type RawRow = Record<string, unknown>;

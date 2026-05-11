@@ -1,5 +1,5 @@
-import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { ClientForm } from '@/components/client-form';
 import { adminSupabase } from '@/lib/supabase/admin';
 import { getClient, updateClient } from '../actions';
@@ -24,11 +24,7 @@ async function listMissionsForClient(clientId: string) {
   }>;
 }
 
-export default async function ClientDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function ClientDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [client, missions] = await Promise.all([getClient(id), listMissionsForClient(id)]);
   if (!client) notFound();
@@ -36,6 +32,7 @@ export default async function ClientDetailPage({
   const update = async (input: Parameters<typeof updateClient>[1]) => {
     'use server';
     await updateClient(id, input);
+    return undefined;
   };
 
   return (

@@ -1,11 +1,6 @@
 'use client';
 
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { ScoreBreakdown } from '@/lib/missions/scoring';
 
 const COMPONENTS: Array<{
@@ -35,9 +30,9 @@ export function MatchScoreBar({ breakdown }: { breakdown: ScoreBreakdown }) {
               {COMPONENTS.map((c) => (
                 <div
                   key={c.key}
+                  role="presentation"
                   className={c.color}
                   style={{ width: `${(breakdown[c.key] / 100) * 100}%` }}
-                  aria-label={`${c.label} ${breakdown[c.key].toFixed(1)} / ${c.max}`}
                 />
               ))}
             </div>

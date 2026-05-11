@@ -1,17 +1,13 @@
-import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { Suspense } from 'react';
 import { TargetingFilters } from '@/components/targeting-filters';
 import { TargetingTable } from '@/components/targeting-table';
-import { getMission } from '../../actions';
-import { adminSupabase } from '@/lib/supabase/admin';
-import { matchMissionCandidates } from '@/lib/missions/match';
-import {
-  filtersToParams,
-  hasAnyFilter,
-  paramsToFilters,
-} from '@/lib/missions/filters';
 import type { TargetingFilters as Filters } from '@/lib/missions/filters';
+import { filtersToParams, hasAnyFilter, paramsToFilters } from '@/lib/missions/filters';
+import { matchMissionCandidates } from '@/lib/missions/match';
+import { adminSupabase } from '@/lib/supabase/admin';
+import { getMission } from '../../actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -125,11 +121,7 @@ export default async function TargetingPage({
         >
           <TargetingFilters pathname={`/admin/missions/${id}/targeting`} />
         </Suspense>
-        <TargetingTable
-          missionId={id}
-          rows={rows}
-          initiallySelectedIds={initiallySelectedIds}
-        />
+        <TargetingTable missionId={id} rows={rows} initiallySelectedIds={initiallySelectedIds} />
       </div>
     </div>
   );

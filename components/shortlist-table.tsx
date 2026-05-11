@@ -2,6 +2,10 @@
 
 import { useTransition } from 'react';
 import { toast } from 'sonner';
+import { updateTarget } from '@/app/admin/missions/actions';
+import { ConsultantAngleEditor } from '@/components/consultant-angle-editor';
+import { MatchScoreBar } from '@/components/match-score-bar';
+import { TierBadge } from '@/components/tier-badge';
 import {
   Select,
   SelectContent,
@@ -9,10 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ConsultantAngleEditor } from '@/components/consultant-angle-editor';
-import { MatchScoreBar } from '@/components/match-score-bar';
-import { TierBadge } from '@/components/tier-badge';
-import { updateTarget } from '@/app/admin/missions/actions';
 import type { ScoreBreakdown, Tier } from '@/lib/missions/scoring';
 
 export type ShortlistRow = {
@@ -106,9 +106,7 @@ function ShortlistRowCard({ row }: { row: ShortlistRow }) {
           />
         </div>
         <div>
-          <p className="mb-1 text-xs font-medium uppercase text-muted-foreground">
-            Notes privées
-          </p>
+          <p className="mb-1 text-xs font-medium uppercase text-muted-foreground">Notes privées</p>
           <ConsultantAngleEditor
             targetId={row.id}
             initial={row.consultant_notes}

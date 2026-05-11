@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
+import { ClientCombobox } from '@/components/client-combobox';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -14,18 +14,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ClientCombobox } from '@/components/client-combobox';
-import {
-  MissionInputSchema,
-  RAISE_STAGES,
-  type MissionInput,
-} from '@/lib/missions/schema';
+import { Textarea } from '@/components/ui/textarea';
+import { type MissionInput, MissionInputSchema, RAISE_STAGES } from '@/lib/missions/schema';
 
 type Props = {
   initial?: Partial<MissionInput>;
   defaultClientId?: string | null;
   submitLabel: string;
-  onSubmit: (input: MissionInput) => Promise<{ id: string } | { pitchChanged: boolean } | void>;
+  onSubmit: (
+    input: MissionInput,
+  ) => Promise<{ id: string } | { pitchChanged: boolean } | undefined>;
 };
 
 const STAGE_LABEL: Record<(typeof RAISE_STAGES)[number], string> = {
@@ -150,11 +148,7 @@ export function MissionForm({ initial, defaultClientId, submitLabel, onSubmit }:
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field
-          id="raise_amount_eur"
-          label="Montant levée (EUR)"
-          error={errors.raise_amount_eur}
-        >
+        <Field id="raise_amount_eur" label="Montant levée (EUR)" error={errors.raise_amount_eur}>
           <Input
             id="raise_amount_eur"
             name="raise_amount_eur"
@@ -229,11 +223,7 @@ export function MissionForm({ initial, defaultClientId, submitLabel, onSubmit }:
         </Field>
       </div>
 
-      <Field
-        id="traction_headline"
-        label="Traction (1 phrase, optionnel)"
-        error={errors.traction}
-      >
+      <Field id="traction_headline" label="Traction (1 phrase, optionnel)" error={errors.traction}>
         <Input
           id="traction_headline"
           name="traction_headline"

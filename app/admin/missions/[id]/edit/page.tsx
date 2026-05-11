@@ -1,16 +1,12 @@
-import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { MissionForm } from '@/components/mission-form';
-import { getMission, updateMission } from '../../actions';
 import type { MissionInput } from '@/lib/missions/schema';
+import { getMission, updateMission } from '../../actions';
 
 export const dynamic = 'force-dynamic';
 
-export default async function EditMissionPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function EditMissionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const m = await getMission(id);
   if (!m) notFound();

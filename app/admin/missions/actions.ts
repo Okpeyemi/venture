@@ -1,18 +1,18 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { defaultVoyageClient, embedTexts } from '@/lib/embeddings/voyage';
 import {
-  MissionInputSchema,
-  SaveShortlistInputSchema,
-  TargetPatchSchema,
   type MissionInput,
+  MissionInputSchema,
   type MissionStatus,
+  SaveShortlistInputSchema,
   type SelectedTarget,
   type TargetPatch,
+  TargetPatchSchema,
 } from '@/lib/missions/schema';
 import { canTransition } from '@/lib/missions/status';
 import { adminSupabase } from '@/lib/supabase/admin';
-import { defaultVoyageClient, embedTexts } from '@/lib/embeddings/voyage';
 
 export type MissionListItem = {
   id: string;
@@ -52,9 +52,9 @@ export type MissionDetail = {
 const MISSION_COLS =
   'id, client_id, title, pitch, one_liner, raise_amount_eur, raise_stage, target_industries, target_geographies, target_min_ticket, target_max_ticket, traction, status, pitch_embedding, created_at, updated_at';
 
-export async function listMissions(opts: { status?: MissionStatus | null } = {}): Promise<
-  MissionListItem[]
-> {
+export async function listMissions(
+  opts: { status?: MissionStatus | null } = {},
+): Promise<MissionListItem[]> {
   // biome-ignore lint/suspicious/noExplicitAny: untyped supabase client
   const sb = adminSupabase() as any;
   let q = sb
@@ -145,7 +145,10 @@ export async function createMission(input: MissionInput): Promise<{ id: string }
   return { id: data.id as string };
 }
 
-export async function updateMission(id: string, input: MissionInput): Promise<{ pitchChanged: boolean }> {
+export async function updateMission(
+  id: string,
+  input: MissionInput,
+): Promise<{ pitchChanged: boolean }> {
   const parsed = MissionInputSchema.parse(input);
   // biome-ignore lint/suspicious/noExplicitAny: untyped supabase client
   const sb = adminSupabase() as any;
@@ -194,7 +197,7 @@ export async function embedPitch(id: string): Promise<void> {
   if (error) throw error;
   const pitch = (data.pitch as string) ?? '';
   if (pitch.length < 50) {
-    throw new Error('Pitch trop court (< 50 chars) — édite la mission avant d\'embedder.');
+    throw new Error("Pitch trop court (< 50 chars) — édite la mission avant d'embedder.");
   }
   const [embedding] = await embedTexts([pitch], defaultVoyageClient('document'));
   const { error: updErr } = await sb

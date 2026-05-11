@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { type ShortlistRow, ShortlistTable } from '@/components/shortlist-table';
 import { Button } from '@/components/ui/button';
-import { ShortlistTable, type ShortlistRow } from '@/components/shortlist-table';
-import { adminSupabase } from '@/lib/supabase/admin';
-import { computeTier } from '@/lib/missions/scoring';
 import type { ScoreBreakdown, Tier } from '@/lib/missions/scoring';
+import { computeTier } from '@/lib/missions/scoring';
+import { adminSupabase } from '@/lib/supabase/admin';
 import { getMission } from '../../actions';
 
 export const dynamic = 'force-dynamic';
@@ -47,11 +47,7 @@ async function listShortlistRows(missionId: string): Promise<ShortlistRow[]> {
   });
 }
 
-export default async function ShortlistPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function ShortlistPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [m, rows] = await Promise.all([getMission(id), listShortlistRows(id)]);
   if (!m) notFound();
@@ -77,8 +73,8 @@ export default async function ShortlistPage({
           </Link>
           <h1 className="mt-2 text-2xl font-semibold">{m.title} · Shortlist</h1>
           <p className="text-muted-foreground">
-            {rows.length} target{rows.length > 1 ? 's' : ''} · T1 {counts[1]} · T2 {counts[2]} ·
-            T3 {counts[3]} · — {counts.none}
+            {rows.length} target{rows.length > 1 ? 's' : ''} · T1 {counts[1]} · T2 {counts[2]} · T3{' '}
+            {counts[3]} · — {counts.none}
           </p>
         </div>
         <Button asChild variant="outline">

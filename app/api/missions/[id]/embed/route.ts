@@ -1,10 +1,7 @@
 import { NextResponse } from 'next/server';
 import { embedPitch } from '@/app/admin/missions/actions';
 
-export async function POST(
-  _req: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
     await embedPitch(id);

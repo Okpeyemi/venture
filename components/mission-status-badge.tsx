@@ -10,12 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  STATUS_COLOR,
-  STATUS_LABEL,
-  nextStatuses,
-} from '@/lib/missions/status';
 import type { MissionStatus } from '@/lib/missions/schema';
+import { nextStatuses, STATUS_COLOR, STATUS_LABEL } from '@/lib/missions/status';
 
 export function MissionStatusBadge({ status }: { status: MissionStatus }) {
   return (

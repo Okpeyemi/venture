@@ -1,16 +1,16 @@
 'use client';
 
-import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { saveShortlist } from '@/app/admin/missions/actions';
 import { MatchScoreBar } from '@/components/match-score-bar';
 import { TierBadge } from '@/components/tier-badge';
-import { saveShortlist } from '@/app/admin/missions/actions';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import type { MatchedRow } from '@/lib/missions/match';
-import type { SelectedTarget } from '@/lib/missions/schema';
 import { buildScoreBreakdown } from '@/lib/missions/match';
+import type { SelectedTarget } from '@/lib/missions/schema';
 
 type Props = {
   missionId: string;
@@ -21,9 +21,7 @@ type Props = {
 export function TargetingTable({ missionId, rows, initiallySelectedIds }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [selected, setSelected] = useState<Set<string>>(
-    () => new Set(initiallySelectedIds),
-  );
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(initiallySelectedIds));
 
   function toggle(id: string) {
     setSelected((prev) => {
@@ -94,8 +92,8 @@ export function TargetingTable({ missionId, rows, initiallySelectedIds }: Props)
 
       {rows.length === 0 ? (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
-          Aucun candidat ne matche les filtres. Élargis le ticket, retire une géographie, ou
-          coche "Ignorer les filtres durs" pour explorer.
+          Aucun candidat ne matche les filtres. Élargis le ticket, retire une géographie, ou coche
+          "Ignorer les filtres durs" pour explorer.
         </p>
       ) : (
         <table className="w-full text-sm">
@@ -117,10 +115,7 @@ export function TargetingTable({ missionId, rows, initiallySelectedIds }: Props)
                   className={`border-t ${r.tier === null ? 'opacity-50' : ''}`}
                 >
                   <td className="py-2">
-                    <Checkbox
-                      checked={checked}
-                      onCheckedChange={() => toggle(r.investor_id)}
-                    />
+                    <Checkbox checked={checked} onCheckedChange={() => toggle(r.investor_id)} />
                   </td>
                   <td className="py-2">
                     <TierBadge tier={r.tier} />

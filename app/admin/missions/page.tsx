@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
 import { MissionStatusBadge } from '@/components/mission-status-badge';
+import { Button } from '@/components/ui/button';
 import { listMissions } from './actions';
 
 export const dynamic = 'force-dynamic';

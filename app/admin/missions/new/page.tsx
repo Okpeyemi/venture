@@ -1,7 +1,7 @@
 'use client';
 
-import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 import { MissionForm } from '@/components/mission-form';
 import { createMission } from '../actions';
 
@@ -22,8 +22,8 @@ export default function NewMissionPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Nouvelle mission</h1>
       <p className="text-sm text-muted-foreground">
-        Le pitch est embeddé automatiquement après création (~1s). Tu seras redirigé vers la page
-        de ciblage.
+        Le pitch est embeddé automatiquement après création (~1s). Tu seras redirigé vers la page de
+        ciblage.
       </p>
       <Suspense fallback={null}>
         <NewMissionInner />

@@ -1,18 +1,18 @@
 'use client';
 
-import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { ClientInputSchema, type ClientInput } from '@/lib/missions/schema';
+import { type ClientInput, ClientInputSchema } from '@/lib/missions/schema';
 
 type Props = {
   initial?: Partial<ClientInput>;
   submitLabel: string;
-  onSubmit: (input: ClientInput) => Promise<{ id: string } | void>;
+  onSubmit: (input: ClientInput) => Promise<{ id: string } | undefined>;
 };
 
 export function ClientForm({ initial, submitLabel, onSubmit }: Props) {
@@ -64,7 +64,12 @@ export function ClientForm({ initial, submitLabel, onSubmit }: Props) {
       </Field>
 
       <Field id="startup_name" label="Nom de la startup" error={errors.startup_name}>
-        <Input id="startup_name" name="startup_name" defaultValue={initial?.startup_name ?? ''} required />
+        <Input
+          id="startup_name"
+          name="startup_name"
+          defaultValue={initial?.startup_name ?? ''}
+          required
+        />
       </Field>
 
       <Field id="startup_website" label="Site web (optionnel)" error={errors.startup_website}>

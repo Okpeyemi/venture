@@ -3,14 +3,10 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-  emptyFilters,
-  filtersToParams,
-  paramsToFilters,
-} from '@/lib/missions/filters';
+import { emptyFilters, filtersToParams, paramsToFilters } from '@/lib/missions/filters';
 import { RAISE_STAGES } from '@/lib/missions/schema';
 
 const STAGE_LABEL: Record<(typeof RAISE_STAGES)[number], string> = {
@@ -40,8 +36,14 @@ export function TargetingFilters({ pathname }: { pathname: string }) {
         stages: stages.filter((s): s is (typeof RAISE_STAGES)[number] =>
           (RAISE_STAGES as readonly string[]).includes(s),
         ),
-        industries: industries.split(',').map((s) => s.trim()).filter(Boolean),
-        geographies: geos.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean),
+        industries: industries
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+        geographies: geos
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean),
         ticketMin: tmin ? Number(tmin) : null,
         ticketMax: tmax ? Number(tmax) : null,
         ignoreFilters: ignore,
@@ -65,18 +67,20 @@ export function TargetingFilters({ pathname }: { pathname: string }) {
         <div className="space-y-1.5">
           {RAISE_STAGES.map((s) => {
             const checked = stages.includes(s);
+            const checkId = `stage-${s}`;
             return (
-              <label key={s} className="flex items-center gap-2 text-sm">
+              <div key={s} className="flex items-center gap-2 text-sm">
                 <Checkbox
+                  id={checkId}
                   checked={checked}
                   onCheckedChange={(v) => {
-                    setStages((prev) =>
-                      v ? [...prev, s] : prev.filter((x) => x !== s),
-                    );
+                    setStages((prev) => (v ? [...prev, s] : prev.filter((x) => x !== s)));
                   }}
                 />
-                {STAGE_LABEL[s]}
-              </label>
+                <Label htmlFor={checkId} className="cursor-pointer font-normal">
+                  {STAGE_LABEL[s]}
+                </Label>
+              </div>
             );
           })}
         </div>
@@ -91,11 +95,7 @@ export function TargetingFilters({ pathname }: { pathname: string }) {
       </Field>
 
       <Field label="Géographies (ISO2 csv)">
-        <Input
-          value={geos}
-          onChange={(e) => setGeos(e.target.value)}
-          placeholder="FR, DE, GB"
-        />
+        <Input value={geos} onChange={(e) => setGeos(e.target.value)} placeholder="FR, DE, GB" />
       </Field>
 
       <div className="grid grid-cols-2 gap-2">
@@ -107,13 +107,16 @@ export function TargetingFilters({ pathname }: { pathname: string }) {
         </Field>
       </div>
 
-      <label className="flex items-center gap-2 text-sm">
+      <div className="flex items-center gap-2 text-sm">
         <Checkbox
+          id="ignore-filters"
           checked={ignore}
           onCheckedChange={(v) => setIgnore(Boolean(v))}
         />
-        Ignorer les filtres durs (explorer hors-cible)
-      </label>
+        <Label htmlFor="ignore-filters" className="cursor-pointer font-normal">
+          Ignorer les filtres durs (explorer hors-cible)
+        </Label>
+      </div>
 
       <div className="flex gap-2">
         <Button size="sm" onClick={apply} disabled={pending}>

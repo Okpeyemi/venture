@@ -1,18 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Button } from '@/components/ui/button';
 import { MissionStatusDropdown } from '@/components/mission-status-badge';
 import { RetryEmbedButton } from '@/components/retry-embed-button';
-import { getMission, updateStatus } from '../actions';
+import { Button } from '@/components/ui/button';
 import type { MissionStatus } from '@/lib/missions/schema';
+import { getMission, updateStatus } from '../actions';
 
 export const dynamic = 'force-dynamic';
 
-export default async function MissionOverviewPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function MissionOverviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const m = await getMission(id);
   if (!m) notFound();
@@ -64,7 +60,10 @@ export default async function MissionOverviewPage({
               : '—'
           }
         />
-        <Stat label="Shortlist" value={`${m.shortlist_count} target${m.shortlist_count > 1 ? 's' : ''}`} />
+        <Stat
+          label="Shortlist"
+          value={`${m.shortlist_count} target${m.shortlist_count > 1 ? 's' : ''}`}
+        />
       </div>
 
       <section className="space-y-2">

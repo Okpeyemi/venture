@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Textarea } from '@/components/ui/textarea';
 import { updateTarget } from '@/app/admin/missions/actions';
+import { Textarea } from '@/components/ui/textarea';
 
 type Props = {
   targetId: string;

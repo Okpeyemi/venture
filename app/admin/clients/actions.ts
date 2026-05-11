@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { ClientInputSchema, type ClientInput } from '@/lib/missions/schema';
+import { type ClientInput, ClientInputSchema } from '@/lib/missions/schema';
 import { adminSupabase } from '@/lib/supabase/admin';
 
 export type ClientListItem = {

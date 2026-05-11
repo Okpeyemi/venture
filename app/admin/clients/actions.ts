@@ -10,6 +10,7 @@ export type ClientListItem = {
   startup_name: string;
   contact_email: string | null;
   startup_website: string | null;
+  notes: string | null;
   created_at: string;
 };
 
@@ -18,7 +19,7 @@ export async function listClients(): Promise<ClientListItem[]> {
   const sb = adminSupabase() as any;
   const { data, error } = await sb
     .from('clients')
-    .select('id, founder_name, startup_name, contact_email, startup_website, created_at')
+    .select('id, founder_name, startup_name, contact_email, startup_website, notes, created_at')
     .order('created_at', { ascending: false })
     .limit(200);
   if (error) throw error;

@@ -25,7 +25,7 @@ describe('filters URL roundtrip', () => {
 
   it('roundtrips fully populated filters', () => {
     const f = {
-      stages: ['seed', 'series_a'] as const,
+      stages: ['seed', 'series_a'] as ('pre_seed' | 'seed' | 'series_a' | 'series_b' | 'series_c' | 'growth')[],
       industries: ['fintech', 'saas'],
       geographies: ['FR', 'DE'],
       ticketMin: 100_000,

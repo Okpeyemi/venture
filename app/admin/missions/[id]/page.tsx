@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { MissionStatusDropdown } from '@/components/mission-status-badge';
+import { RetryEmbedButton } from '@/components/retry-embed-button';
 import { getMission, updateStatus } from '../actions';
 import type { MissionStatus } from '@/lib/missions/schema';
 
@@ -37,10 +38,12 @@ export default async function MissionOverviewPage({
       </div>
 
       {!m.pitch_embedded && (
-        <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
-          Le pitch n'est pas encore embeddé. Le matching ne sera pas fiable tant que ce n'est pas
-          fait. Va sur <strong>Modifier</strong> et resauvegarde, ou attends quelques secondes
-          puis recharge.
+        <div className="flex items-center justify-between gap-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+          <span>
+            Le pitch n'est pas encore embeddé. Le matching ne sera pas fiable tant que ce n'est pas
+            fait.
+          </span>
+          <RetryEmbedButton missionId={id} />
         </div>
       )}
 

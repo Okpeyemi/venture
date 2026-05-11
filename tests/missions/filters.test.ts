@@ -25,16 +25,16 @@ describe('filters URL roundtrip', () => {
 
   it('roundtrips fully populated filters', () => {
     const f = {
-      stages: ['seed', 'series_a'] as (
-        | 'pre_seed'
-        | 'seed'
-        | 'series_a'
-        | 'series_b'
-        | 'series_c'
-        | 'growth'
+      stages: ['Seed', 'Series A'] as (
+        | 'Pre-Seed'
+        | 'Seed'
+        | 'Series A'
+        | 'Series B'
+        | 'Series C'
+        | 'Growth'
       )[],
-      industries: ['fintech', 'saas'],
-      geographies: ['FR', 'DE'],
+      industries: ['Technology', 'Financial Services'],
+      geographies: ['France', 'Germany'],
       ticketMin: 100_000,
       ticketMax: 2_000_000,
       ignoreFilters: true,
@@ -52,9 +52,9 @@ describe('filters URL roundtrip', () => {
   });
 
   it('drops unknown stages from URL', () => {
-    const p = new URLSearchParams({ stage: 'seed,not_a_stage' });
+    const p = new URLSearchParams({ stage: 'Seed,not_a_stage' });
     const f = paramsToFilters(p);
-    expect(f.stages).toEqual(['seed']);
+    expect(f.stages).toEqual(['Seed']);
   });
 
   it('caps limit at 1000', () => {
@@ -79,7 +79,7 @@ describe('hasAnyFilter', () => {
     expect(hasAnyFilter(emptyFilters())).toBe(false);
   });
   it('true when stages set', () => {
-    expect(hasAnyFilter({ ...emptyFilters(), stages: ['seed'] })).toBe(true);
+    expect(hasAnyFilter({ ...emptyFilters(), stages: ['Seed'] })).toBe(true);
   });
   it('true when ticketMin set', () => {
     expect(hasAnyFilter({ ...emptyFilters(), ticketMin: 100_000 })).toBe(true);

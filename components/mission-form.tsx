@@ -27,12 +27,12 @@ type Props = {
 };
 
 const STAGE_LABEL: Record<(typeof RAISE_STAGES)[number], string> = {
-  pre_seed: 'Pre-seed',
-  seed: 'Seed',
-  series_a: 'Series A',
-  series_b: 'Series B',
-  series_c: 'Series C',
-  growth: 'Growth',
+  'Pre-Seed': 'Pre-Seed',
+  Seed: 'Seed',
+  'Series A': 'Series A',
+  'Series B': 'Series B',
+  'Series C': 'Series C',
+  Growth: 'Growth',
 };
 
 export function MissionForm({ initial, defaultClientId, submitLabel, onSubmit }: Props) {
@@ -74,7 +74,7 @@ export function MissionForm({ initial, defaultClientId, submitLabel, onSubmit }:
       raise_amount_eur: num('raise_amount_eur', formData),
       raise_stage: (raiseStage || null) as MissionInput['raise_stage'],
       target_industries: commaList('target_industries', formData),
-      target_geographies: commaList('target_geographies', formData).map((g) => g.toUpperCase()),
+      target_geographies: commaList('target_geographies', formData),
       target_min_ticket: num('target_min_ticket', formData),
       target_max_ticket: num('target_max_ticket', formData),
       traction,
@@ -182,20 +182,20 @@ export function MissionForm({ initial, defaultClientId, submitLabel, onSubmit }:
         <Input
           id="target_industries"
           name="target_industries"
-          placeholder="ex: fintech, saas, ai"
+          placeholder="ex: Technology, Financial Services, Healthcare"
           defaultValue={initial?.target_industries?.join(', ') ?? ''}
         />
       </Field>
 
       <Field
         id="target_geographies"
-        label="Géographies cibles (codes ISO2 séparés par virgule)"
+        label="Géographies cibles (noms de pays complets, séparés par virgule)"
         error={errors.target_geographies}
       >
         <Input
           id="target_geographies"
           name="target_geographies"
-          placeholder="ex: FR, DE, GB"
+          placeholder="ex: France, Germany, United Kingdom"
           defaultValue={initial?.target_geographies?.join(', ') ?? ''}
         />
       </Field>

@@ -23,12 +23,12 @@ export const MISSION_STATUSES = [
 export type MissionStatus = (typeof MISSION_STATUSES)[number];
 
 export const RAISE_STAGES = [
-  'pre_seed',
-  'seed',
-  'series_a',
-  'series_b',
-  'series_c',
-  'growth',
+  'Pre-Seed',
+  'Seed',
+  'Series A',
+  'Series B',
+  'Series C',
+  'Growth',
 ] as const;
 export type RaiseStage = (typeof RAISE_STAGES)[number];
 

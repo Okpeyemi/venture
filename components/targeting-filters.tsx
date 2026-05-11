@@ -10,12 +10,12 @@ import { emptyFilters, filtersToParams, paramsToFilters } from '@/lib/missions/f
 import { RAISE_STAGES } from '@/lib/missions/schema';
 
 const STAGE_LABEL: Record<(typeof RAISE_STAGES)[number], string> = {
-  pre_seed: 'Pre-seed',
-  seed: 'Seed',
-  series_a: 'Series A',
-  series_b: 'Series B',
-  series_c: 'Series C',
-  growth: 'Growth',
+  'Pre-Seed': 'Pre-Seed',
+  Seed: 'Seed',
+  'Series A': 'Series A',
+  'Series B': 'Series B',
+  'Series C': 'Series C',
+  Growth: 'Growth',
 };
 
 export function TargetingFilters({ pathname }: { pathname: string }) {
@@ -42,7 +42,7 @@ export function TargetingFilters({ pathname }: { pathname: string }) {
           .filter(Boolean),
         geographies: geos
           .split(',')
-          .map((s) => s.trim().toUpperCase())
+          .map((s) => s.trim())
           .filter(Boolean),
         ticketMin: tmin ? Number(tmin) : null,
         ticketMax: tmax ? Number(tmax) : null,
@@ -90,12 +90,12 @@ export function TargetingFilters({ pathname }: { pathname: string }) {
         <Input
           value={industries}
           onChange={(e) => setIndustries(e.target.value)}
-          placeholder="fintech, saas, ai"
+          placeholder="Technology, Financial Services"
         />
       </Field>
 
-      <Field label="Géographies (ISO2 csv)">
-        <Input value={geos} onChange={(e) => setGeos(e.target.value)} placeholder="FR, DE, GB" />
+      <Field label="Géographies (noms de pays, csv)">
+        <Input value={geos} onChange={(e) => setGeos(e.target.value)} placeholder="France, Germany" />
       </Field>
 
       <div className="grid grid-cols-2 gap-2">

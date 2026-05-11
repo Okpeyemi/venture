@@ -165,7 +165,7 @@ export function MissionForm({ initial, defaultClientId, submitLabel, onSubmit }:
           />
         </Field>
         <Field id="raise_stage" label="Stage" error={errors.raise_stage}>
-          <Select value={raiseStage} onValueChange={setRaiseStage}>
+          <Select value={raiseStage || undefined} onValueChange={setRaiseStage}>
             <SelectTrigger id="raise_stage">
               <SelectValue placeholder="— Choisis —" />
             </SelectTrigger>

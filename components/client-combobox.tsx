@@ -42,7 +42,7 @@ export function ClientCombobox({ value, onChange }: Props) {
 
   return (
     <div className="flex items-center gap-2">
-      <Select value={value ?? ''} onValueChange={onChange}>
+      <Select value={value ?? undefined} onValueChange={onChange}>
         <SelectTrigger className="flex-1">
           <SelectValue placeholder="— Sélectionne un client —" />
         </SelectTrigger>

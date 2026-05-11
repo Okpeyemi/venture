@@ -46,7 +46,7 @@ export type Traction = z.infer<typeof TractionSchema>;
 
 export const MissionInputSchema = z
   .object({
-    client_id: z.string().guid(),
+    client_id: z.string().uuid(),
     title: z.string().min(1, 'Titre requis').max(200),
     pitch: z
       .string()
@@ -75,7 +75,7 @@ export type MissionInput = z.infer<typeof MissionInputSchema>;
 // ─── Save shortlist ─────────────────────────────────────────
 
 export const SelectedTargetSchema = z.object({
-  investor_id: z.string().guid(),
+  investor_id: z.string().uuid(),
   tier: z.union([z.literal(1), z.literal(2), z.literal(3)]).nullable(),
   score: z.number(),
   score_breakdown: z.object({
@@ -90,7 +90,7 @@ export const SelectedTargetSchema = z.object({
 export type SelectedTarget = z.infer<typeof SelectedTargetSchema>;
 
 export const SaveShortlistInputSchema = z.object({
-  mission_id: z.string().guid(),
+  mission_id: z.string().uuid(),
   selected: z.array(SelectedTargetSchema).max(500),
 });
 

@@ -6,6 +6,8 @@ import {
   TargetPatchSchema,
 } from '@/lib/missions/schema';
 
+const FAKE_UUID = '550e8400-e29b-41d4-a716-446655440000';
+
 describe('ClientInputSchema', () => {
   it('accepts a minimal valid client', () => {
     const r = ClientInputSchema.safeParse({
@@ -30,7 +32,7 @@ describe('ClientInputSchema', () => {
 
 describe('MissionInputSchema', () => {
   const base = {
-    client_id: '00000000-0000-0000-0000-000000000001',
+    client_id: FAKE_UUID,
     title: 'Series A Acme',
     pitch: 'Lorem ipsum '.repeat(10),
   };
@@ -80,7 +82,7 @@ describe('MissionInputSchema', () => {
 describe('SaveShortlistInputSchema', () => {
   it('accepts empty selection', () => {
     const r = SaveShortlistInputSchema.safeParse({
-      mission_id: '00000000-0000-0000-0000-000000000001',
+      mission_id: FAKE_UUID,
       selected: [],
     });
     expect(r.success).toBe(true);
@@ -88,9 +90,9 @@ describe('SaveShortlistInputSchema', () => {
 
   it('rejects > 500 selections', () => {
     const r = SaveShortlistInputSchema.safeParse({
-      mission_id: '00000000-0000-0000-0000-000000000001',
+      mission_id: FAKE_UUID,
       selected: Array.from({ length: 501 }, () => ({
-        investor_id: '00000000-0000-0000-0000-000000000001',
+        investor_id: FAKE_UUID,
         tier: 1,
         score: 80,
         score_breakdown: { stage: 25, industry: 25, geo: 15, ticket: 15, semantic: 0, total: 80 },

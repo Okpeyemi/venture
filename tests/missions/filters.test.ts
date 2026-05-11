@@ -25,7 +25,14 @@ describe('filters URL roundtrip', () => {
 
   it('roundtrips fully populated filters', () => {
     const f = {
-      stages: ['seed', 'series_a'] as ('pre_seed' | 'seed' | 'series_a' | 'series_b' | 'series_c' | 'growth')[],
+      stages: ['seed', 'series_a'] as (
+        | 'pre_seed'
+        | 'seed'
+        | 'series_a'
+        | 'series_b'
+        | 'series_c'
+        | 'growth'
+      )[],
       industries: ['fintech', 'saas'],
       geographies: ['FR', 'DE'],
       ticketMin: 100_000,
@@ -58,6 +65,12 @@ describe('filters URL roundtrip', () => {
   it('parses ignore=1 as true', () => {
     expect(paramsToFilters(new URLSearchParams({ ignore: '1' })).ignoreFilters).toBe(true);
     expect(paramsToFilters(new URLSearchParams({ ignore: 'true' })).ignoreFilters).toBe(false);
+  });
+
+  it('returns null for non-numeric tmin/tmax', () => {
+    const f = paramsToFilters(new URLSearchParams({ tmin: 'abc', tmax: 'xyz' }));
+    expect(f.ticketMin).toBeNull();
+    expect(f.ticketMax).toBeNull();
   });
 });
 

@@ -36,22 +36,28 @@ export function filtersToParams(f: TargetingFilters): URLSearchParams {
   return p;
 }
 
+function parseIntOrNull(raw: string | null): number | null {
+  if (raw === null || raw === '') return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? Math.trunc(n) : null;
+}
+
 export function paramsToFilters(p: URLSearchParams): TargetingFilters {
   const stagesRaw = p.get('stage')?.split(',').filter(Boolean) ?? [];
   const stages = stagesRaw.filter((s): s is (typeof RAISE_STAGES)[number] =>
     (RAISE_STAGES as readonly string[]).includes(s),
   );
-  const limitRaw = p.get('limit') ? Number(p.get('limit')) : 500;
-  const limit = Math.min(Math.max(1, Number.isFinite(limitRaw) ? limitRaw : 500), 1000);
-  return {
+  const candidate = {
     stages,
     industries: p.get('industry')?.split(',').filter(Boolean) ?? [],
     geographies: p.get('geo')?.split(',').filter(Boolean) ?? [],
-    ticketMin: p.get('tmin') ? Number(p.get('tmin')) : null,
-    ticketMax: p.get('tmax') ? Number(p.get('tmax')) : null,
+    ticketMin: parseIntOrNull(p.get('tmin')),
+    ticketMax: parseIntOrNull(p.get('tmax')),
     ignoreFilters: p.get('ignore') === '1',
-    limit,
+    limit: Math.min(Math.max(1, parseIntOrNull(p.get('limit')) ?? 500), 1000),
   };
+  const parsed = TargetingFiltersSchema.safeParse(candidate);
+  return parsed.success ? parsed.data : emptyFilters();
 }
 
 export function hasAnyFilter(f: TargetingFilters): boolean {

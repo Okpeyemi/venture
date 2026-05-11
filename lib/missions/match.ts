@@ -52,15 +52,25 @@ export async function matchMissionCandidates(
   if (rows.length === 0) return [];
 
   const ids = rows.map((r) => r.investor_id);
-  const { data: investors, error: invErr } = await sb
-    .from('investors')
-    .select(INVESTOR_COLS)
-    .in('id', ids);
-  if (invErr) throw invErr;
+  // Batch the .in() lookup: 500 UUIDs in a single query exceeds the URL length
+  // limit of the PostgREST gateway. 100-per-batch keeps each request well under
+  // ~4KB and runs the 5 batches in parallel.
+  const BATCH = 100;
+  const batches: string[][] = [];
+  for (let i = 0; i < ids.length; i += BATCH) batches.push(ids.slice(i, i + BATCH));
   const byId = new Map<string, Record<string, unknown>>();
-  for (const inv of investors as Array<Record<string, unknown>>) {
-    byId.set(inv.id as string, inv);
-  }
+  await Promise.all(
+    batches.map(async (batch) => {
+      const { data: investors, error: invErr } = await sb
+        .from('investors')
+        .select(INVESTOR_COLS)
+        .in('id', batch);
+      if (invErr) throw invErr;
+      for (const inv of investors as Array<Record<string, unknown>>) {
+        byId.set(inv.id as string, inv);
+      }
+    }),
+  );
 
   return rows
     .map((r) => {

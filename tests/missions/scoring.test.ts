@@ -59,13 +59,19 @@ describe('scoreTicket', () => {
     expect(scoreTicket({ min: 100_000, max: 1_000_000 }, { min: 200_000, max: 800_000 })).toBe(20);
   });
   it('returns 15 when ranges overlap', () => {
-    expect(scoreTicket({ min: 100_000, max: 1_000_000 }, { min: 800_000, max: 2_000_000 })).toBe(15);
+    expect(scoreTicket({ min: 100_000, max: 1_000_000 }, { min: 800_000, max: 2_000_000 })).toBe(
+      15,
+    );
   });
   it('returns 10 when investor min is within 50% above mission max', () => {
-    expect(scoreTicket({ min: 100_000, max: 1_000_000 }, { min: 1_400_000, max: 5_000_000 })).toBe(10);
+    expect(scoreTicket({ min: 100_000, max: 1_000_000 }, { min: 1_400_000, max: 5_000_000 })).toBe(
+      10,
+    );
   });
   it('returns 0 when far above mission max', () => {
-    expect(scoreTicket({ min: 100_000, max: 1_000_000 }, { min: 5_000_000, max: 10_000_000 })).toBe(0);
+    expect(scoreTicket({ min: 100_000, max: 1_000_000 }, { min: 5_000_000, max: 10_000_000 })).toBe(
+      0,
+    );
   });
   it('returns 10 (neutral) when mission has no ticket bounds', () => {
     expect(scoreTicket({ min: null, max: null }, { min: 1_000, max: 5_000 })).toBe(10);

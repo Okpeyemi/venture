@@ -53,12 +53,10 @@ export function scoreTicket(
   if (mMin === null && mMax === null) return 10;
   if (iMin === null || iMax === null) return 0;
 
-  const fitsInside =
-    mMin !== null && mMax !== null && iMin >= mMin && iMax <= mMax;
+  const fitsInside = mMin !== null && mMax !== null && iMin >= mMin && iMax <= mMax;
   if (fitsInside) return 20;
 
-  const overlaps =
-    (mMin === null || iMax >= mMin) && (mMax === null || iMin <= mMax);
+  const overlaps = (mMin === null || iMax >= mMin) && (mMax === null || iMin <= mMax);
   if (overlaps) return 15;
 
   if (mMax !== null && iMin > mMax && (iMin - mMax) / mMax < 0.5) return 10;
